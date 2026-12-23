@@ -1,0 +1,235 @@
+#include "Level.h"
+#include "TileProperties.h"
+#include <stdexcept>
+
+
+Color GetTileColor(TileType tileType)
+{
+    switch (tileType) {
+        case TileType::empty:
+            return BLANK;
+
+        case TileType::wall:
+            return GRAY;
+
+        case TileType::grass:
+            return DARKGREEN;
+
+        case TileType::water:
+            return DARKBLUE;
+
+        case TileType::door:
+            return DARKBROWN;
+
+        default:
+            throw std::logic_error("Unknown tile type");
+    }
+}
+
+TileType ConvertCharacterToTile(char character)
+{
+    switch (character) {
+        case ' ':
+            return TileType::empty;
+
+        case '#':
+            return TileType::wall;
+
+        case '.':
+            return TileType::grass;
+
+        case '~':
+            return TileType::water;
+
+        case 'D':
+            return TileType::door;
+
+        default:
+            throw std::invalid_argument("Invalid Tile character");
+    }
+}
+
+std::vector<std::vector<Tile>> ConvertTilemap(const std::vector<std::string>& characterMap)
+{
+    if (characterMap.empty()) {
+        throw std::invalid_argument("Character map cannot be empty");
+    }
+    // create an empty tileMap to populate and return
+    std::vector<std::vector<Tile>> tileMap{};
+
+    const int rows = characterMap.size();
+    const int cols = characterMap[0].size();
+
+    for (int i = 0; i < rows; ++i) {
+        // checking that the map is the correct size before proceeding
+        if (characterMap[i].size() != characterMap[0].size()) {
+            throw std::invalid_argument("Inconsistent map row length");
+        }
+
+        std::vector<Tile> tileRow;
+
+        for (int j = 0; j < cols; ++j) {
+            tileRow.push_back({ ConvertCharacterToTile(characterMap[i][j]), DoorState::closed });
+        }
+
+        tileMap.push_back(std::move(tileRow));
+    }
+
+    return tileMap;
+}
+
+
+
+Level::Level(Environment environment, const std::string &name, int levelNumber
+            , const std::vector<std::string> &tilemap, Vector2 spawnPosition, int tileSize)
+    : environment {environment}, name {name}, levelNumber {levelNumber}
+    , tilemap {ConvertTilemap(tilemap)}, spawnPosition {spawnPosition}, tileSize {tileSize}
+{
+    GenerateCollisions();
+}
+
+Environment Level::getEnvironment() const
+{
+    return this->environment;
+}
+
+const std::string &Level::getName() const
+{
+    return this->name;
+}
+
+const std::vector<std::vector<Tile>>& Level::getTileMap() const
+{
+    return this->tilemap;
+}
+
+Vector2 Level::getSpawnPosition() const
+{
+    return this->spawnPosition;
+}
+
+int Level::getLevelNumber() const
+{
+    return levelNumber;
+}
+
+const std::vector<Rectangle> &Level::getCollisions() const
+{
+    return this->collisions;
+}
+
+bool Level::OpenDoor(int row, int column)
+{
+    if (row < 0 || row >= tilemap.size()) {
+        return false;
+    }
+
+    if (column < 0 || column >= tilemap[row].size()) {
+        return false;
+    }
+
+    Tile& tile = tilemap[row][column];
+    if (tile.type != TileType::door || tile.doorState == DoorState::open) {
+        return false;
+    }
+
+    // open tile and regenerate collisions 
+    tile.doorState = DoorState::open;
+    GenerateCollisions();
+
+    return true;
+}
+
+DoorInteractionResult Level::OpenDoorInArea(const Rectangle &area, bool hasKey)
+{
+    for (int row = 0; row < tilemap.size(); ++row) {
+        for (int col = 0; col < tilemap[row].size(); ++col) {
+            Tile& tile = tilemap[row][col];
+
+            if (tile.type != TileType::door || tile.doorState == DoorState::open) {
+                continue;
+            }
+
+            Rectangle doorBounds {
+                static_cast<float>(col * tileSize),
+                static_cast<float>(row * tileSize),
+                static_cast<float>(tileSize),
+                static_cast<float>(tileSize)
+            };
+
+            // check whether the player's interaction area overlaps a door
+            if (CheckCollisionRecs(area, doorBounds)) {
+                if (tile.doorState == DoorState::closed) {
+                    tile.doorState = DoorState::open;
+                    GenerateCollisions(); // regenerate collision with new state
+                    return DoorInteractionResult::doorOpened;
+                }
+
+                if (tile.doorState == DoorState::locked) {
+                    if (hasKey) {     
+                        tile.doorState = DoorState::open;
+                        GenerateCollisions(); // regenerate collision with new state
+                        return DoorInteractionResult::lockedDoorOpened;
+                    }
+                    else {
+                        return DoorInteractionResult::lockedDoorNeedsKey;
+                    }
+                }
+            }
+        }
+    }
+
+    return DoorInteractionResult::noDoorFound;
+}
+
+void Level::Draw(int tileSize) const
+{
+    const int rows = tilemap.size();
+
+    for (int i= 0; i < rows; ++i) {
+        for (int j= 0; j < tilemap[i].size(); ++j) {
+            const Tile& tile = tilemap[i][j];
+
+            if (tile.type == TileType::empty) {
+                continue;
+            }
+
+            TileProperties properties = GetTileProperties(tile.type);
+            Color color = properties.color;
+
+            DrawRectangle(
+                j * tileSize,
+                i * tileSize,
+                tileSize,
+                tileSize,
+                color
+            );
+        }
+    }
+}
+
+void Level::GenerateCollisions()
+{
+    // clear any previous collisions in order to update collisions
+    collisions.clear();
+
+    const int rows = tilemap.size();
+
+    for (int i= 0; i < rows; ++i) {
+        for (int j= 0; j < tilemap[i].size(); ++j) {
+            // retrieve tile's property to see if movement is blocked
+            const Tile& tile = tilemap[i][j];
+            TileProperties properties = GetTileProperties(tile.type);
+            if (properties.blocksMovement && 
+                !(tile.type == TileType::door && tile.doorState == DoorState::open)) {
+
+                float x = j * tileSize;
+                float y = i * tileSize;
+
+                collisions.push_back(
+                    Rectangle{ x, y, static_cast<float>(tileSize), static_cast<float>(tileSize) }
+                );
+            }
+        }
+    }    
+}
