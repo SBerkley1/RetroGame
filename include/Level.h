@@ -3,6 +3,7 @@
 
 #include "Environment.h"
 #include "Tile.h"
+#include "DoorDefinition.h"
 #include "DoorInteractionResult.h"
 #include "raylib.h"
 
@@ -12,7 +13,8 @@
 class Level {
 public:
     Level(Environment environment, const std::string &name, int levelNumber
-        , const std::vector<std::string> &tilemap, Vector2 spawnPosition, int tileSize);
+        , const std::vector<std::string> &tilemap, Vector2 spawnPosition
+        , int tileSize, const std::vector<DoorDefinition> &doors = {});
 
     Environment getEnvironment() const;
     const std::string& getName() const;

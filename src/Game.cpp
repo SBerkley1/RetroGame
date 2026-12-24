@@ -8,7 +8,7 @@ Game::Game(Environment startingEnvironment)
 : tileSize {50}
 , levelFactory {tileSize}
 , currentLevel {levelFactory.CreateLevel(startingEnvironment, 1)}
-, player {200.0f, 50, 50, RED} 
+, player {200.0f, 35, 35, RED} 
 {
     if (!LoadLevel()) {
         throw std::runtime_error("Failed to load initial level");
@@ -17,7 +17,13 @@ Game::Game(Environment startingEnvironment)
 
 void Game::Run()
 {
-        // main game loop
+    // here for just tests ////////////////////////////////
+    player.AddItem(ItemType::key);
+    int amount = player.GetQuantity(ItemType::key);
+    std::cout << "Keys Amount: " << amount << std::endl;
+    ///////////////////////////////////////////////////////
+
+    // main game loop
     while (!WindowShouldClose())
     {
         // 'N' changes level
@@ -45,6 +51,11 @@ void Game::Run()
 
             if (result == DoorInteractionResult::lockedDoorOpened) {
                 player.RemoveItem(ItemType::key);
+
+                // here for tests ///////////////////////////////////
+                amount = player.GetQuantity(ItemType::key);
+                std::cout << "Keys Amount: " << amount << std::endl;
+                /////////////////////////////////////////////////////
             }
         }
 

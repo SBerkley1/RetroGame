@@ -16,14 +16,19 @@ LevelFactory::LevelFactory(int tileSize)
                 "#              #",
                 "#   ##         #",
                 "#   ##         D",
-                "#              D",
+                "#              #",
                 "#              #",
                 "#      .....   #",
                 "#      .....   #",
                 "################"
                 },
                 {100.0f, 300.0f},
-                tileSize
+                tileSize,
+                {
+                    // set door to a locked door { row, column, DoorState }
+                    // row and column are vector index numbers
+                    { 3, 15, DoorState::locked}
+                }
             },
         
         Level {
@@ -35,14 +40,18 @@ LevelFactory::LevelFactory(int tileSize)
                     "#..............#",
                     "#..............#",
                     "D..............#",
-                    "D..............#",
+                    "#..............#",
                     "#.........##...#",
                     "#.........##...#",
                     "#..............#",
                     "################"
                 },
                 {75.0f, 250.0f},
-                tileSize
+                tileSize,
+                {
+                    // setting the door to closed door for test
+                    { 3, 0, DoorState::closed }
+                }
         }
     });
     

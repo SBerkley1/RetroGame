@@ -69,7 +69,7 @@ std::vector<std::vector<Tile>> ConvertTilemap(const std::vector<std::string>& ch
         std::vector<Tile> tileRow;
 
         for (int j = 0; j < cols; ++j) {
-            tileRow.push_back({ ConvertCharacterToTile(characterMap[i][j]), DoorState::closed });
+            tileRow.push_back({ ConvertCharacterToTile(characterMap[i][j]), DoorState::locked });
         }
 
         tileMap.push_back(std::move(tileRow));
@@ -81,10 +81,29 @@ std::vector<std::vector<Tile>> ConvertTilemap(const std::vector<std::string>& ch
 
 
 Level::Level(Environment environment, const std::string &name, int levelNumber
-            , const std::vector<std::string> &tilemap, Vector2 spawnPosition, int tileSize)
+            , const std::vector<std::string> &tilemap, Vector2 spawnPosition
+            , int tileSize, const std::vector<DoorDefinition> &doors)
     : environment {environment}, name {name}, levelNumber {levelNumber}
     , tilemap {ConvertTilemap(tilemap)}, spawnPosition {spawnPosition}, tileSize {tileSize}
 {
+    for (const DoorDefinition& door : doors) {
+    if (door.row < 0 || door.row >= tilemap.size()) {
+        throw std::out_of_range("Door row is outside the tilemap.");
+    }
+
+    if (door.column < 0 || door.column >= tilemap[door.row].size()) {
+        throw std::out_of_range("Door column is outside the tilemap.");
+    }
+
+    Tile& tile = this->tilemap[door.row][door.column];
+
+    if (tile.type != TileType::door) {
+        throw std::invalid_argument("Door definition does not point to a door tile.");
+    }
+
+    tile.doorState = door.state;
+}
+
     GenerateCollisions();
 }
 
@@ -196,6 +215,25 @@ void Level::Draw(int tileSize) const
 
             TileProperties properties = GetTileProperties(tile.type);
             Color color = properties.color;
+
+            if (tile.type == TileType::door) {
+                switch (tile.doorState) {
+                    case DoorState::closed:
+                        color = DARKBROWN;
+                        break;
+
+                    case DoorState::locked:
+                        color = RED;
+                        break;
+
+                    case DoorState::open:
+                        color = RAYWHITE;
+                        break;
+                    
+                    default:
+                        throw std::runtime_error("Invalid DoorState.");
+                }
+            }
 
             DrawRectangle(
                 j * tileSize,
