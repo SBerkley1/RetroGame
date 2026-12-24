@@ -1,4 +1,5 @@
 #include "Inventory.h"
+#include <algorithm>
 
 void Inventory::AddItem(ItemType type, int quantity)
 {
