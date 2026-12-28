@@ -183,3 +183,8 @@ int Player::GetQuantity(ItemType type) const
 {
     return inventory.GetQuantity(type);
 }
+
+const std::vector<ItemStack> &Player::GetInventoryItems() const
+{
+    return inventory.GetItems();
+}

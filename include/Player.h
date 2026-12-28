@@ -32,6 +32,7 @@ public:
     void AddItem(ItemType type, int quantity = 1);
     bool RemoveItem(ItemType type);
     int GetQuantity(ItemType type) const;
+    const std::vector<ItemStack>& GetInventoryItems() const;
 
 private:
     Rectangle bounds;

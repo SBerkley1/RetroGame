@@ -50,6 +50,7 @@ add_executable(RetroGame
     src/TileProperties.cpp
     src/Item.cpp
     src/Inventory.cpp
+    src/InventoryUI.cpp
 )
 
 target_include_directories(RetroGame PRIVATE include)

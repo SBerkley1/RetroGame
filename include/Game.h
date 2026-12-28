@@ -6,6 +6,7 @@
 #include "LevelFactory.h"
 #include "Player.h"
 #include "Environment.h"
+#include "InventoryUI.h"
 
 
 class Game {
@@ -27,6 +28,11 @@ private:
     LevelFactory levelFactory;
     Level currentLevel;
     Player player;
+    
+
+    // Inventory UI
+    InventoryUI inventoryUI;
+    bool inventoryOpen = false;
 
     bool LoadLevel();
     bool ChangeLevel();

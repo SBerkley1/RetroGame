@@ -28,40 +28,58 @@ void Game::Run()
     // main game loop
     while (!WindowShouldClose())
     {
-        // 'N' changes level
-        if (IsKeyPressed(KEY_N)) {
-            // exit game if can't change level
-            if (!ChangeLevel()) {
-                CloseWindow();
-                return;
-            }
+        // 'i' opens and closes inventory
+        if (IsKeyPressed(KEY_I)) {
+            // simple way of changing the bool condition each time 'i' is clicked
+            // to be able to open and close inventory UI
+            inventoryOpen = !inventoryOpen;
+        }
+        
+        // another option to close inventory UI
+        if (inventoryOpen && IsKeyPressed(KEY_ESCAPE)) {
+            inventoryOpen = false;
         }
 
-        if (IsKeyPressed(KEY_C)) {
-            if(!ChangeEnvironment()) {
-                return;
+        // if inventory UI is not open you can perform actions
+        // this is to prevent actions while inventory UI is open
+        if (!inventoryOpen) {
+            // 'n' changes level
+            if (IsKeyPressed(KEY_N)) {
+                // exit game if can't change level
+                if (!ChangeLevel()) {
+                    CloseWindow();
+                    return;
+                }
             }
-        }
 
-        if (IsKeyPressed(KEY_E)) {
-            Rectangle interactionPosition = player.GetInteractionPosition();
-            
-            // does player have a key?
-            bool hasKey = player.GetQuantity(ItemType::key) > 0;
-
-            DoorInteractionResult result = currentLevel.OpenDoorInArea(interactionPosition, hasKey);
-
-            if (result == DoorInteractionResult::lockedDoorOpened) {
-                player.RemoveItem(ItemType::key);
-
-                // here for tests ///////////////////////////////////
-                amount = player.GetQuantity(ItemType::key);
-                std::cout << "Keys Amount: " << amount << std::endl;
-                /////////////////////////////////////////////////////
+            // 'c' changes environment
+            if (IsKeyPressed(KEY_C)) {
+                if(!ChangeEnvironment()) {
+                    return;
+                }
             }
-        }
 
-        player.Update(currentLevel.getCollisions(), screenWidth, screenHeight);
+            // 'e' interaction with door
+            if (IsKeyPressed(KEY_E)) {
+                Rectangle interactionPosition = player.GetInteractionPosition();
+                
+                // does player have a key?
+                bool hasKey = player.GetQuantity(ItemType::key) > 0;
+
+                DoorInteractionResult result = currentLevel.OpenDoorInArea(interactionPosition, hasKey);
+
+                if (result == DoorInteractionResult::lockedDoorOpened) {
+                    player.RemoveItem(ItemType::key);
+
+                    // here for tests ///////////////////////////////////
+                    amount = player.GetQuantity(ItemType::key);
+                    std::cout << "Keys Amount: " << amount << std::endl;
+                    /////////////////////////////////////////////////////
+                }
+            }
+        
+            player.Update(currentLevel.getCollisions(), screenWidth, screenHeight);
+        }
                     
         // drawing
         BeginDrawing(); 
@@ -72,6 +90,11 @@ void Game::Run()
         DrawText(currentLevel.getName().c_str(), 10, 10, 20, GREEN);
 
         player.Draw();
+
+        // if player opens inventory UI
+        if (inventoryOpen) {
+            inventoryUI.Draw(player, screenWidth, screenHeight);
+        }
 
         EndDrawing();  
     }
@@ -95,6 +118,8 @@ void Game::Initialize()
     InitWindow(screenWidth, screenHeight, "RetroGame");
 
     SetTargetFPS(60);
+
+    SetExitKey(KEY_NULL);
 }
 
 bool Game::LoadLevel()
