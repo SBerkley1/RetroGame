@@ -13,12 +13,14 @@ Game::Game(Environment startingEnvironment)
     if (!LoadLevel()) {
         throw std::runtime_error("Failed to load initial level");
     }
+
+    // temporary testing key
+    player.AddItem(ItemType::key);
 }
 
 void Game::Run()
 {
     // here for just tests ////////////////////////////////
-    player.AddItem(ItemType::key);
     int amount = player.GetQuantity(ItemType::key);
     std::cout << "Keys Amount: " << amount << std::endl;
     ///////////////////////////////////////////////////////

@@ -22,7 +22,6 @@ private:
     const int screenWidth = 800;
     const int screenHeight = 450;
     const int tileSize = 50;
-    int currentLevelNumber = currentLevel.getLevelNumber();
 
     // Game objects
     LevelFactory levelFactory;
