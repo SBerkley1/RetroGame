@@ -14,6 +14,8 @@ public:
 
     int GetQuantity(ItemType type) const;
 
+    const std::vector<ItemStack>& GetItems() const;
+
 private:
     std::vector<ItemStack> items;
 };

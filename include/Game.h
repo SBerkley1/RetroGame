@@ -6,6 +6,7 @@
 #include "LevelFactory.h"
 #include "Player.h"
 #include "Environment.h"
+#include "InventoryUI.h"
 
 
 class Game {
@@ -22,12 +23,16 @@ private:
     const int screenWidth = 800;
     const int screenHeight = 450;
     const int tileSize = 50;
-    int currentLevelNumber = currentLevel.getLevelNumber();
 
     // Game objects
     LevelFactory levelFactory;
     Level currentLevel;
     Player player;
+    
+
+    // Inventory UI
+    InventoryUI inventoryUI;
+    bool inventoryOpen = false;
 
     bool LoadLevel();
     bool ChangeLevel();

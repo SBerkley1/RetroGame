@@ -61,3 +61,8 @@ int Inventory::GetQuantity(ItemType type) const
 
     return it->quantity;
 }
+
+const std::vector<ItemStack> &Inventory::GetItems() const
+{
+    return items;
+}

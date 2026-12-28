@@ -4,8 +4,8 @@
 #include "DoorState.h"
 
 struct DoorDefinition {
-    int row;
-    int column;
+    int row;        // row of vector
+    int column;     // column of vector
     DoorState state;
 };
 
