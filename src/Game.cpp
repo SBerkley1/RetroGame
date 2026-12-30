@@ -15,14 +15,14 @@ Game::Game(Environment startingEnvironment)
     }
 
     // temporary testing key
-    player.AddItem(ItemType::key);
+    // player.AddItem(ItemType::key);
 }
 
 void Game::Run()
 {
     // here for just tests ////////////////////////////////
-    int amount = player.GetQuantity(ItemType::key);
-    std::cout << "Keys Amount: " << amount << std::endl;
+    // int amount = player.GetQuantity(ItemType::key);
+    // std::cout << "Keys Amount: " << amount << std::endl;
     ///////////////////////////////////////////////////////
 
     // main game loop
@@ -72,13 +72,24 @@ void Game::Run()
                     player.RemoveItem(ItemType::key);
 
                     // here for tests ///////////////////////////////////
-                    amount = player.GetQuantity(ItemType::key);
-                    std::cout << "Keys Amount: " << amount << std::endl;
+                    // amount = player.GetQuantity(ItemType::key);
+                    // std::cout << "Keys Amount: " << amount << std::endl;
                     /////////////////////////////////////////////////////
                 }
             }
         
             player.Update(currentLevel.getCollisions(), screenWidth, screenHeight);
+
+            int pickupIndex = currentLevel.CheckItemPickup(player.GetBounds());
+
+            // if picking up item, get item type, add item to player's inventory, then remove item from map
+            if (pickupIndex != -1) {
+                ItemType itemType = currentLevel.getItemPickups()[pickupIndex].type;
+
+                player.AddItem(itemType);
+
+                currentLevel.RemoveItemPickup(pickupIndex);
+            }
         }
                     
         // drawing

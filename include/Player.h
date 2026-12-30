@@ -28,6 +28,8 @@ public:
 
     Direction GetFacingDirection() const;
 
+    Rectangle GetBounds() const;
+
     // inventory functions
     void AddItem(ItemType type, int quantity = 1);
     bool RemoveItem(ItemType type);

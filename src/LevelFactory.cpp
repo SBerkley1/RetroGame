@@ -28,6 +28,10 @@ LevelFactory::LevelFactory(int tileSize)
                     // set door to a locked door { row, column, DoorState }
                     // row and column are vector index numbers
                     { 3, 15, DoorState::locked}
+                },
+                {
+                    // set location of ItemType::key
+                    { ItemType::key, { 375.0f, 325.0f} }
                 }
             },
         

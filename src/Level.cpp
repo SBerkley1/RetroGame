@@ -82,9 +82,11 @@ std::vector<std::vector<Tile>> ConvertTilemap(const std::vector<std::string>& ch
 
 Level::Level(Environment environment, const std::string &name, int levelNumber
             , const std::vector<std::string> &tilemap, Vector2 spawnPosition
-            , int tileSize, const std::vector<DoorDefinition> &doors)
+            , int tileSize, const std::vector<DoorDefinition> &doors
+            , const std::vector<ItemPickup> &itemPickups)
     : environment {environment}, name {name}, levelNumber {levelNumber}
     , tilemap {ConvertTilemap(tilemap)}, spawnPosition {spawnPosition}, tileSize {tileSize}
+    , itemPickups {itemPickups}
 {
     for (const DoorDefinition& door : doors) {
     if (door.row < 0 || door.row >= tilemap.size()) {
@@ -129,12 +131,17 @@ Vector2 Level::getSpawnPosition() const
 
 int Level::getLevelNumber() const
 {
-    return levelNumber;
+    return this->levelNumber;
 }
 
 const std::vector<Rectangle> &Level::getCollisions() const
 {
     return this->collisions;
+}
+
+const std::vector<ItemPickup> &Level::getItemPickups() const
+{
+    return this->itemPickups;
 }
 
 bool Level::OpenDoor(int row, int column)
@@ -157,6 +164,35 @@ bool Level::OpenDoor(int row, int column)
     GenerateCollisions();
 
     return true;
+}
+
+bool Level::RemoveItemPickup(int index)
+{
+    if (index < 0 || index >= itemPickups.size()) {
+        return false;
+    }
+
+    itemPickups.erase(itemPickups.begin() + index);
+
+    return true;
+}
+
+int Level::CheckItemPickup(const Rectangle &playerBounds) const
+{
+    for (int i = 0; i < itemPickups.size(); ++i) {
+        Rectangle pickupBounds {
+            itemPickups[i].position.x - 10,
+            itemPickups[i].position.y - 10,
+            20,
+            20
+        };
+
+        if (CheckCollisionRecs(playerBounds, pickupBounds)) {
+            return i;
+        }
+    }
+
+    return -1;
 }
 
 DoorInteractionResult Level::OpenDoorInArea(const Rectangle &area, bool hasKey)
@@ -241,6 +277,27 @@ void Level::Draw(int tileSize) const
                 tileSize,
                 tileSize,
                 color
+            );
+        }
+    }
+
+    // draw ItemType::key
+    for (const ItemPickup& pickup : itemPickups) {
+        if (pickup.type == ItemType::key) {
+            // simple drawing of a key using a circle and rectangle
+            DrawCircle(
+                static_cast<int>(pickup.position.x),
+                static_cast<int>(pickup.position.y),
+                8,
+                GOLD
+            );
+
+            DrawRectangle(
+                static_cast<int>(pickup.position.x),
+                static_cast<int>(pickup.position.y - 2),
+                20,
+                4,
+                GOLD
             );
         }
     }

@@ -169,6 +169,11 @@ Direction Player::GetFacingDirection() const
     return this->facing;
 }
 
+Rectangle Player::GetBounds() const
+{
+    return this->bounds;
+}
+
 void Player::AddItem(ItemType type, int quantity)
 {
     inventory.AddItem(type, quantity);
