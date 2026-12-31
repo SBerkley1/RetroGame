@@ -14,8 +14,12 @@ Game::Game(Environment startingEnvironment)
         throw std::runtime_error("Failed to load initial level");
     }
 
-    // temporary testing key
+    // testing key
     // player.AddItem(ItemType::key);
+
+    // testing potion
+    // player.AddItem(ItemType::potion);
+    // player.AddItem(ItemType::potion);
 }
 
 void Game::Run()
@@ -38,6 +42,11 @@ void Game::Run()
         // another option to close inventory UI
         if (inventoryOpen && IsKeyPressed(KEY_ESCAPE)) {
             inventoryOpen = false;
+        }
+
+        // count down for pickup messages
+        if (pickupMessageTimer > 0.0f) {
+            pickupMessageTimer -= GetFrameTime();
         }
 
         // if inventory UI is not open you can perform actions
@@ -77,6 +86,21 @@ void Game::Run()
                     /////////////////////////////////////////////////////
                 }
             }
+
+            // HERE FOR TESTING HP LOST FROM TAKING DAMAGE //////////////
+            if (IsKeyPressed(KEY_H)) {
+                player.TakeDamage(10);
+                std::cout << "Current HP: " << player.GetHealth() << '/' << player.GetMaxHealth() << std::endl;
+            }
+            /////////////////////////////////////////////////////////////
+
+            // HERE FOR TESTING POTIONS /////////////////////////////////
+            if (IsKeyPressed(KEY_P)) {
+                if (player.GetQuantity(ItemType::potion) > 0 && player.GetHealth() < player.GetMaxHealth()) {
+                    player.Heal(25);
+                    player.RemoveItem(ItemType::potion);
+                }
+            }
         
             player.Update(currentLevel.getCollisions(), screenWidth, screenHeight);
 
@@ -87,6 +111,11 @@ void Game::Run()
                 ItemType itemType = currentLevel.getItemPickups()[pickupIndex].type;
 
                 player.AddItem(itemType);
+
+                if (itemType == ItemType::frog) {
+                    pickupMessage = "You just caught a cute little!";
+                    pickupMessageTimer = 3.0f;
+                }
 
                 currentLevel.RemoveItemPickup(pickupIndex);
             }
@@ -101,6 +130,23 @@ void Game::Run()
         DrawText(currentLevel.getName().c_str(), 10, 10, 20, GREEN);
 
         player.Draw();
+
+        // pickup message display
+        if (pickupMessageTimer > 0.0f) {
+            DrawText(
+                pickupMessage.c_str(),
+                200,
+                400,
+                20,
+                DARKGREEN
+            );
+        }
+
+        // health display
+        DrawText("HP", 10, 40, 20, BLACK);
+        float healthPercentage = static_cast<float>(player.GetHealth()) / player.GetMaxHealth();
+        DrawRectangle(45, 43, 104, 14, DARKGRAY);
+        DrawRectangle(47,45, 100 * healthPercentage, 10, GREEN);
 
         // if player opens inventory UI
         if (inventoryOpen) {

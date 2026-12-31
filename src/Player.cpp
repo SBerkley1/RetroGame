@@ -193,3 +193,39 @@ const std::vector<ItemStack> &Player::GetInventoryItems() const
 {
     return inventory.GetItems();
 }
+
+int Player::GetHealth() const
+{
+    return this->health;
+}
+
+int Player::GetMaxHealth() const
+{
+    return this->maxHealth;
+}
+
+void Player::TakeDamage(int amount)
+{
+    if (amount <= 0) {
+        return;
+    }
+
+    this->health -= amount;
+
+    if (health < 0) {
+        this->health = 0;
+    }
+}
+
+void Player::Heal(int amount)
+{
+    if (amount <= 0) {
+        return;
+    }
+
+    this->health += amount;
+
+    if (this->health > this->maxHealth) {
+        health = maxHealth;
+    }
+}

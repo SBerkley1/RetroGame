@@ -6,7 +6,8 @@ enum class ItemType {
     potion,
     bomb,
     weapon,
-    armor
+    armor,
+    frog
 };
 
 class Item {

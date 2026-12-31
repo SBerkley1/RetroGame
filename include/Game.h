@@ -1,6 +1,8 @@
 #ifndef GAME_CLASS_H
 #define GAME_CLASS_H
 
+#include <string>
+
 #include "raylib.h"
 #include "Level.h"
 #include "LevelFactory.h"
@@ -29,10 +31,13 @@ private:
     Level currentLevel;
     Player player;
     
-
     // Inventory UI
     InventoryUI inventoryUI;
     bool inventoryOpen = false;
+
+    // pickup notification
+    std::string pickupMessage;
+    float pickupMessageTimer = 0.0f;
 
     bool LoadLevel();
     bool ChangeLevel();
