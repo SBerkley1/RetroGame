@@ -36,13 +36,25 @@ public:
     int GetQuantity(ItemType type) const;
     const std::vector<ItemStack>& GetInventoryItems() const;
 
+    // health function
+    int GetHealth() const;
+    int GetMaxHealth() const;
+    void TakeDamage(int amount);
+    void Heal(int amount); 
+
 private:
+    // play attributes
     Rectangle bounds;
     float speed;
     Color color;
     Direction facing = Direction::down;
 
+    // inventory
     Inventory inventory;
+
+    // health
+    int health = 100;
+    int maxHealth = 100;
 };
 
 

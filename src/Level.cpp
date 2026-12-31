@@ -283,22 +283,85 @@ void Level::Draw(int tileSize) const
 
     // draw ItemType::key
     for (const ItemPickup& pickup : itemPickups) {
-        if (pickup.type == ItemType::key) {
+        switch (pickup.type) {
             // simple drawing of a key using a circle and rectangle
-            DrawCircle(
-                static_cast<int>(pickup.position.x),
-                static_cast<int>(pickup.position.y),
-                8,
-                GOLD
-            );
+            case ItemType::key:    
+                DrawCircle(
+                    static_cast<int>(pickup.position.x),
+                    static_cast<int>(pickup.position.y),
+                    8,
+                    GOLD
+                );
 
-            DrawRectangle(
-                static_cast<int>(pickup.position.x),
-                static_cast<int>(pickup.position.y - 2),
-                20,
-                4,
-                GOLD
-            );
+                DrawRectangle(
+                    static_cast<int>(pickup.position.x),
+                    static_cast<int>(pickup.position.y - 2),
+                    20,
+                    4,
+                    GOLD
+                );
+                break;
+            // draw potion bottle
+            case ItemType::potion:
+               
+                DrawRectangle(
+                    static_cast<int>(pickup.position.x - 10),
+                    static_cast<int>(pickup.position.y - 10),
+                    20,
+                    20,
+                    PURPLE
+                );
+
+                DrawRectangle(
+                    static_cast<int>(pickup.position.x - 6),
+                    static_cast<int>(pickup.position.y - 16),
+                    12,
+                    6,
+                    GRAY
+                );
+                break;
+                // draw a frog
+                case ItemType::frog:
+                    // frog body
+                    DrawRectangle(
+                        static_cast<int>(pickup.position.x - 10),
+                        static_cast<int>(pickup.position.y - 5),
+                        20,
+                        12,
+                        GREEN
+                    );
+                    // frog eyes
+                    DrawCircle(
+                        static_cast<int>(pickup.position.x - 6),
+                        static_cast<int>(pickup.position.y - 7),
+                        4,
+                        LIME
+                    );
+                    DrawCircle(
+                        static_cast<int>(pickup.position.x + 6),
+                        static_cast<int>(pickup.position.y - 7),
+                        4,
+                        LIME
+                    );
+                    // frog feet
+                    DrawRectangle(
+                        static_cast<int>(pickup.position.x - 12),
+                        static_cast<int>(pickup.position.y + 5),
+                        6,
+                        4,
+                        GREEN
+                    );
+                    DrawRectangle(
+                        static_cast<int>(pickup.position.x + 6),
+                        static_cast<int>(pickup.position.y + 5),
+                        6,
+                        4,
+                        GREEN
+                    );
+                    break;
+            
+            default:
+                break;
         }
     }
 }

@@ -30,8 +30,9 @@ LevelFactory::LevelFactory(int tileSize)
                     { 3, 15, DoorState::locked}
                 },
                 {
-                    // set location of ItemType::key
-                    { ItemType::key, { 375.0f, 325.0f} }
+                    // set locations of ItemType(s)
+                    { ItemType::key, { 375.0f, 325.0f} },
+                    { ItemType::potion, { 275.0f, 325.0f} }
                 }
             },
         
@@ -117,7 +118,12 @@ LevelFactory::LevelFactory(int tileSize)
                 "................",
             },
             {100.0f, 300.0f},
-            tileSize
+            tileSize,
+            {}, // no doors
+            // set locations of ItemType(s)
+            {
+                { ItemType::frog, { 600.0f, 300.0f } }
+            }
             }, 
         Level {
             Environment::swamp,
